@@ -1,0 +1,9 @@
+-r requirements.txt
+torch>=2.6
+transformers>=4.48,<6
+sentence-transformers>=3.4
+accelerate>=1.2
+datasets>=3
+nltk>=3.9
+faiss-cpu>=1.9
+matplotlib>=3.8

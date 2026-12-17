@@ -1,0 +1,4 @@
+title,abstract
+Battery fault detection,Voltage sensors detect battery faults in electric vehicles. A battery monitoring system identifies voltage changes during charging.
+Graph learning for citation analysis,Graph neural networks rank papers using citation networks. Citation analysis identifies related papers in the graph.
+Flood mapping from satellite images,Satellite images reveal flooded roads and rivers. A segmentation model maps flood boundaries from radar observations.

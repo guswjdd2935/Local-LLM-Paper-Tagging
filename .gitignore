@@ -1,0 +1,57 @@
+# Credentials and local environments
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Paper data, labels, indices and predictions
+dataset/
+data/
+*.csv
+!examples/*.csv
+*.xls
+*.xlsx
+*.jsonl
+*.faiss
+*.npy
+*.npz
+*.pkl
+*.joblib
+
+# Weights, checkpoints and logs
+models/
+checkpoint/
+checkpoints/
+checkpoint-*/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+runs/
+wandb/
+*.log
+
+# Generated experiment results
+output/
+outputs/
+attention_outputs/
+single_paper_full_debug_outputs/
+alpha_comparison_visuals/
+eval_result/
+tagging_eval_results/
+poster/
+*.zip
