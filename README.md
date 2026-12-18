@@ -1,8 +1,36 @@
-# Local-LLM-Paper-Tagging
+# PaperScope · 한영 논문 분야 분류
 
-Local LLM-Based Academic Paper Tagging System
+국문·영문 제목과 초록을 입력하면 SciBERT 단일 모델이 대분류부터 세분류까지 연구 분야를 예측합니다. 한 항목만 있어도 분류할 수 있고, 각 단계에서 상위 후보 3개를 확인할 수 있습니다.
 
-영문 논문의 제목과 초록에서 핵심 태그를 추출하고 학문 분류 경로를 예측하는 융합캡스톤디자인 프로젝트입니다. TF-IDF, 로컬 LLM, SciBERT가 추출한 태그를 비교할 수 있습니다. 분류 경로는 FAISS로 유사한 분류명을 검색하거나, 네 단계의 분류를 각각 예측하는 멀티헤드 모델로 구합니다.
+[설치와 실행](paper_gui/README.md) · [입력 처리 코드](multi_head/bilingual.py) · [기존 실험 가이드](docs/experiments.md)
+
+![PaperScope에서 국문과 영문을 함께 입력해 의료 영상 논문을 분류한 화면](docs/paperscope.png)
+
+## 빠른 시작
+
+**한영 통합 체크포인트가 필요합니다.** 원본 논문과 모델 가중치는 이 저장소에 포함하지 않습니다. 별도로 받은 `paperscope_bilingual.zip`을 [설치 안내](paper_gui/README.md)에 따라 `output/bilingual/selected/`에 풀고 저장소 루트에서 실행하세요.
+
+```bash
+python -m pip install -r paper_gui/requirements.txt
+python -m paper_gui
+```
+
+[로컬 화면](http://127.0.0.1:7860/)에서 **예시 불러오기**를 누르세요. 연습용 논문 4편에 15가지 입력 조합을 적용할 수 있습니다. 입력 내용은 로컬에서 처리하며 서버에 저장하지 않습니다.
+
+## 최종 모델 평가
+
+한영 논문 17,116편을 학습 13,727편, 검증 1,683편, 테스트 1,706편으로 나눴습니다. 입력 누락을 섞은 검증 세트의 종합 점수를 기준으로 한영 네 항목을 모두 사용해 학습한 SciBERT의 10에포크 체크포인트를 선택했습니다.
+
+| 테스트 입력 | 종합 점수 | 전체 경로 일치율 | 세분류 정확도 |
+| --- | ---: | ---: | ---: |
+| 국문·영문 제목과 초록 모두 | 76.77% | 62.78% | 64.65% |
+| 누락 조합 혼합 | 71.31% | 56.92% | 58.73% |
+
+종합 점수는 각 단계의 정답에 0.25점씩 부여한 평균입니다. 전체 경로 일치율은 네 단계가 모두 맞은 비율입니다. 영문에서 자동 생성한 태그를 대응하는 국문에 연결해 평가했으므로 전문가가 직접 분류한 새 논문에서는 결과가 다를 수 있습니다.
+
+## 기존 태깅 및 검색 실험
+
+TF-IDF, 로컬 LLM, SciBERT로 추출한 태그를 비교하고 FAISS로 학문 분류 경로를 검색할 수 있습니다. 아래 TF-IDF 예제는 별도 체크포인트 없이 실행할 수 있습니다.
 
 ## 예제 논문 3편으로 시작하기
 
@@ -47,6 +75,7 @@ python -m hierarchical.inference --input examples/papers.csv --search_space_dir 
 
 | 폴더 | 내용 |
 | --- | --- |
+| [paper_gui](paper_gui/) | 한영 통합 논문 분류 웹 화면과 로컬 API |
 | [local_llm](local_llm/) | 데이터 전처리, TF-IDF·Ollama·SciBERT 비교, 태그 평가 및 시각화 |
 | [attention](attention/) | SciBERT 어텐션과 문서 유사도를 이용한 태그 추출 |
 | [document_embedding](document_embedding/) | 학문 분류표 색인 생성과 제목·초록 전체를 이용한 검색 |
@@ -56,13 +85,14 @@ python -m hierarchical.inference --input examples/papers.csv --search_space_dir 
 | [notebooks](notebooks/) | 데이터 탐색과 어텐션 시각화 |
 | [Presentation](Presentation/) | 회의 및 발표 자료 |
 
-실제 데이터, 모델 가중치, 학습 결과는 이 저장소에 포함하지 않습니다. **[실험 가이드](docs/experiments.md)** 에서 입력 열, 모델 번호, 학습·추론 명령과 평가 시 주의점을 확인할 수 있습니다.
+**[실험 가이드](docs/experiments.md)** 에서 입력 열, 모델 번호, 학습·추론 명령과 평가 시 주의점을 확인할 수 있습니다.
 
 ## 테스트
 
-기본 테스트는 TF-IDF와 모의 Ollama 응답 처리를 검사합니다. 전체 테스트는 모델용 패키지를 설치한 뒤 실행합니다. 작은 무작위 BERT 모델을 임시 폴더에 만들어 학습, 체크포인트 복원, 분류 및 FAISS 검색을 검증합니다.
+기본 테스트는 TF-IDF와 모의 Ollama 응답 처리를 검사합니다. 전체 테스트는 모델용 패키지와 GUI 패키지를 설치한 뒤 실행합니다. 작은 무작위 BERT 모델을 임시 폴더에 만들어 학습, 체크포인트 복원, 분류 및 FAISS 검색을 검증합니다.
 
 ```powershell
 python -m unittest discover -s tests -p test_tagging.py -v
+python -m pip install -r requirements-models.txt -r paper_gui/requirements.txt
 python -m unittest discover -s tests -v
 ```

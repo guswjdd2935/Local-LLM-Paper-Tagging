@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>논문 분야 분류 | PaperScope</title>
+    <link rel="stylesheet" href="static/style.css" />
+    <script defer src="static/app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="tree" viewBox="0 0 24 24">
+          <rect x="9" y="2" width="6" height="6" rx="1.5" />
+          <path d="M12 8v4M5 16v-4h14v4" />
+          <rect x="2" y="16" width="6" height="6" rx="1.5" />
+          <rect x="16" y="16" width="6" height="6" rx="1.5" />
+        </symbol>
+        <symbol id="doc" viewBox="0 0 24 24">
+          <path
+            d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8m-8 4h6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"
+          ><svg viewBox="0 0 40 40">
+            <path fill="#007aca" d="M2 8 19 15v23L2 30z" />
+            <path fill="#053e7c" d="m22 15 16-7v22l-16 8z" />
+            <path fill="#16bdeb" d="M6 4 20 0l14 4-14 7z" /></svg
+          >Paper<span>Scope</span></a
+        >
+        <a class="active" href="#form">논문 분류</a><button id="guide">사용 가이드</button
+        ><span id="status">연결 확인 중</span>
+      </nav>
+    </header>
+    <section class="hero">
+      <div class="wrap">
+        <b>PAPER CLASSIFICATION</b>
+        <h1>논문 분야 분류</h1>
+        <p>국문과 영문 제목·초록을 함께 분석해 연구 분야를 4단계로 분류합니다.</p>
+      </div>
+    </section>
+    <main class="wrap">
+      <form id="form">
+        <div class="top">
+          <h2>
+            <svg><use href="#doc" /></svg>논문 정보
+          </h2>
+          <button type="button" id="sample" aria-controls="examples" aria-expanded="false">
+            예시 불러오기
+          </button>
+        </div>
+        <section id="examples" aria-label="논문 예시 설정" hidden>
+          <label for="topic">예시 논문<select id="topic"></select></label>
+          <label for="pattern">입력 조합<select id="pattern"></select></label>
+          <div class="example-tools">
+            <span id="sampleInfo" aria-live="polite"></span>
+            <button type="button" id="nextPattern">다음 조합 →</button>
+          </div>
+        </section>
+        <p class="tip">한 항목만 있어도 분류할 수 있습니다. 빈칸과 NaN은 제외됩니다.</p>
+        <label for="title">국문 제목</label>
+        <input id="title" placeholder="한국어 논문 제목" maxlength="500" />
+        <label for="title_eng">영문 제목 <small>Title</small></label>
+        <input id="title_eng" lang="en" placeholder="English title" maxlength="500" />
+        <label for="abstract">국문 초록 <small id="count"></small></label>
+        <textarea
+          id="abstract"
+          placeholder="한국어 초록을 입력하거나 붙여넣으세요"
+          maxlength="10000"
+        ></textarea>
+        <label for="abstract_eng"
+          >영문 초록 <small>Abstract</small><small id="count_eng"></small
+        ></label>
+        <textarea
+          id="abstract_eng"
+          lang="en"
+          placeholder="English abstract"
+          maxlength="10000"
+        ></textarea>
+        <p id="error" role="alert"></p>
+        <div class="actions">
+          <button type="reset">
+            <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>초기화
+          </button>
+          <button type="submit" id="submit">
+            분류하기 <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </button>
+        </div>
+      </form>
+      <section id="panel" tabindex="-1">
+        <div class="top">
+          <h2>
+            <svg><use href="#tree" /></svg>분류 결과
+          </h2>
+          <button id="copy" hidden>결과 복사</button>
+        </div>
+        <div id="empty" aria-live="polite">
+          <svg viewBox="0 0 120 110">
+            <circle cx="60" cy="54" r="50" fill="#f0f7ff" stroke="none" />
+            <use
+              href="#doc"
+              x="25"
+              y="17"
+              width="67"
+              height="72"
+              fill="white"
+              stroke="#94bee9"
+              stroke-width="1.1"
+            />
+            <g stroke="#127bce" stroke-width="5">
+              <circle fill="#e1f4ff" cx="77" cy="69" r="16" />
+              <path d="m89 81 13 13" />
+            </g>
+            <path stroke="#50b7ed" stroke-width="3" d="M17 34h10m-5-5v10m67-17h8m-4-4v8" />
+          </svg>
+          <strong>분류 결과가 여기에 표시됩니다</strong>
+          <p>제목이나 초록을 입력한 후 분류하기를 눌러주세요.</p>
+        </div>
+        <div id="results" hidden></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>PaperScope</span> <span id="modelName"></span>
+      <span class="privacy">입력한 논문은 로컬에서 처리되며 저장되지 않습니다.</span>
+    </footer>
+    <dialog>
+      <h2>사용 가이드</h2>
+      <p>
+        한 논문의 국문·영문 제목과 초록 중 준비된 내용을 입력하고 <b>분류하기</b>를 누르세요. 예시
+        불러오기를 누르면 연습용 논문과 입력 조합을 선택할 수 있습니다. 조합을 바꾼 뒤 분류하기를
+        다시 누르세요. 예시 닫기를 누르면 처음 입력한 내용으로 돌아갑니다.
+      </p>
+      <p>
+        빈칸과 NaN은 건너뜁니다. 전체 입력이 512토큰을 넘으면 제목에 우선 배정하고 남은 길이를 각
+        초록에 나눠 씁니다. 결과는 영문 학문 분류명으로 표시됩니다.
+      </p>
+      <p>
+        각 단계를 펼치면 상위 3개 후보와 모델 점수를 볼 수 있습니다. 점수는 각 단계 내 상대적 예측
+        확률이며 실제 정답률과 다릅니다. 단계별로 독립 예측하므로 분류표와 일치하는지 확인하세요.
+      </p>
+      <form method="dialog"><button>닫기</button></form>
+    </dialog>
+  </body>
+</html>
